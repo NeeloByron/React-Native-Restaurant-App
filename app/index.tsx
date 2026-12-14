@@ -1,21 +1,148 @@
-import { Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
-export default function HomeScreen() {
+const categories = ["All", "Burgers", "Breakfast", "Sides", "Drinks"] as const;
+type Category = (typeof categories)[number];
+
+const food = [
+  {
+    id: "classic-wimpy",
+    name: "Classic Wimpy",
+    description: "Beef, cheese, lettuce and signature sauce",
+    price: 89.9,
+    category: "Burgers",
+    emoji: "🍔",
+    badge: "BESTSELLER",
+  },
+  {
+    id: "cheese-burger",
+    name: "Cheese Burger",
+    description: "Juicy beef patty with melted cheese",
+    price: 74.9,
+    category: "Burgers",
+    emoji: "🍔",
+    badge: "FAVOURITE",
+  },
+  {
+    id: "onion-rings",
+    name: "Onion Rings",
+    description: "Golden, crispy and made for sharing",
+    price: 42,
+    category: "Sides",
+    emoji: "🧅",
+    badge: "SIDE",
+  },
+];
+
+export default function MenuScreen() {
+  const [category, setCategory] = useState<Category>("All");
+  const [search, setSearch] = useState("");
+  const [bagCount, setBagCount] = useState(0);
+
+  const visibleFood = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return food.filter((item) => {
+      const matchesCategory =
+        category === "All" || item.category === category;
+      const matchesSearch =
+        !query ||
+        item.name.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [category, search]);
+
   return (
-    <View className="flex-1 items-center justify-center bg-[#F7F6F2]">
-      <View className="rounded-3xl bg-white p-8">
-        <Text className="text-xs font-bold tracking-widest text-[#C8102E]">
-          GOOD FOOD. GOOD TIMES.
-        </Text>
+    <View className="flex-1 bg-[#F7F6F2]">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="px-5 pb-10 pt-14"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <View className="mb-7 flex-row items-center justify-between">
+          <View>
+            <Text className="text-xs font-extrabold tracking-widest text-[#C8102E]">GOOD FOOD. GOOD TIMES.</Text>
+            <Text className="mt-1 text-4xl font-black text-[#182235]">Wimpy</Text>
+          </View>
 
-        <Text className="mt-3 text-4xl font-extrabold text-[#182235]">
-          Wimpy
-        </Text>
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-[#FFD21C]">
+            <Text className="text-xl">🛍️</Text>
+            {bagCount > 0 && (
+              <View className="absolute -right-1 -top-1 min-w-5 items-center rounded-full bg-[#C8102E] px-1">
+                <Text className="text-xs font-bold text-white">{bagCount}</Text>
+              </View>
+            )}
+          </View>
+        </View>
 
-        <Text className="mt-2 text-base text-[#626873]">
-          Restaurant app setup
-        </Text>
-      </View>
+        <Text className="text-2xl font-extrabold text-[#182235]">What are you craving?</Text>
+        <Text className="mb-5 mt-1 text-sm text-[#626873]">Fresh favourites, ready when you are.</Text>
+
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search burgers, sides, drinks..."
+          placeholderTextColor="#858A92"
+          className="rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]"
+          returnKeyType="search"/>
+
+        <ScrollView
+          horizontal
+          className="mt-5"
+          contentContainerClassName="pb-5"
+          showsHorizontalScrollIndicator={false}>
+          {categories.map((item) => {
+            const selected = category === item;
+
+            return (
+              <Pressable
+                key={item}
+                onPress={() => setCategory(item)}
+                className={`mr-2 rounded-full px-5 py-3 ${
+                  selected ? "bg-[#C8102E]" : "bg-[#FFF0B3]"}`}>
+                <Text className={`font-bold ${selected ? "text-white" : "text-[#182235]"}`}>{item}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <View className="mb-3 flex-row items-center justify-between">
+          <Text className="text-xl font-extrabold text-[#182235]">Customer favourites</Text>
+          <Text className="text-xs text-[#626873]">{visibleFood.length} items</Text>
+        </View>
+
+        {visibleFood.map((item) => (
+          <View
+            key={item.id}
+            className="mb-3 flex-row items-center rounded-3xl bg-white p-3">
+            <View className="h-24 w-24 items-center justify-center rounded-2xl bg-[#FFF0B3]">
+              <Text className="text-5xl">{item.emoji}</Text>
+            </View>
+
+            <View className="flex-1 px-3">
+              <Text className="text-[10px] font-black tracking-widest text-[#C8102E]">{item.badge}</Text>
+              <Text className="mt-1 text-base font-extrabold text-[#182235]">{item.name}</Text>
+              <Text className="mt-1 text-xs leading-4 text-[#626873]">{item.description}</Text>
+              <Text className="mt-2 font-extrabold text-[#182235]">R {item.price.toFixed(2)}</Text>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${item.name}`}
+              onPress={() => setBagCount((count) => count + 1)}
+              className="h-9 w-9 items-center justify-center rounded-full bg-[#C8102E]"
+            >
+              <Text className="text-2xl font-semibold text-white">+</Text>
+            </Pressable>
+          </View>
+        ))}
+
+        {visibleFood.length === 0 && (
+          <Text className="py-8 text-center text-[#626873]">No food found. Try another search.</Text>
+        )}
+      </ScrollView>
     </View>
   );
 }
