@@ -3,39 +3,10 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { addToCart } from "../src/features/cart/cartSlice";
 import { useAppDispatch, useAppSelector } from "../src/store/hooks";
+import { menuCatalog } from "../src/features/menu/catalog";
 
 const categories = ["All", "Burgers", "Breakfast", "Sides", "Drinks"] as const;
 type Category = (typeof categories)[number];
-
-const food = [
-  {
-    id: "classic-wimpy",
-    name: "Classic Wimpy",
-    description: "Beef, cheese, lettuce and signature sauce",
-    price: 89.9,
-    category: "Burgers",
-    emoji: "🍔",
-    badge: "BESTSELLER",
-  },
-  {
-    id: "cheese-burger",
-    name: "Cheese Burger",
-    description: "Juicy beef patty with melted cheese",
-    price: 74.9,
-    category: "Burgers",
-    emoji: "🍔",
-    badge: "FAVOURITE",
-  },
-  {
-    id: "onion-rings",
-    name: "Onion Rings",
-    description: "Golden, crispy and made for sharing",
-    price: 42,
-    category: "Sides",
-    emoji: "🧅",
-    badge: "SIDE",
-  },
-];
 
 export default function MenuScreen() {
   const [category, setCategory] = useState<Category>("All");
@@ -48,7 +19,7 @@ export default function MenuScreen() {
   const visibleFood = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return food.filter((item) => {
+    return menuCatalog.filter((item) => {
       const matchesCategory =
         category === "All" || item.category === category;
       const matchesSearch =
@@ -87,6 +58,12 @@ export default function MenuScreen() {
             )}
           </Pressable>
         </View>
+
+        <Pressable
+          onPress={() => router.push("/orders")}
+          className="mb-5 self-start rounded-full bg-white px-4 py-2">
+          <Text className="font-bold text-[#182235]">My orders</Text>
+        </Pressable>
 
         <Text className="text-2xl font-extrabold text-[#182235]">What are you craving?</Text>
         <Text className="mb-5 mt-1 text-sm text-[#626873]">Fresh favourites, ready when you are.</Text>
