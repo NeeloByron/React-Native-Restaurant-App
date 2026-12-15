@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useRouter } from "expo-router";
+import { addToCart } from "../src/features/cart/cartSlice";
+import { useAppDispatch, useAppSelector } from "../src/store/hooks";
 
 const categories = ["All", "Burgers", "Breakfast", "Sides", "Drinks"] as const;
 type Category = (typeof categories)[number];
@@ -37,7 +40,10 @@ const food = [
 export default function MenuScreen() {
   const [category, setCategory] = useState<Category>("All");
   const [search, setSearch] = useState("");
-  const [bagCount, setBagCount] = useState(0);
+  const bagCount = useAppSelector((state) => state.cart.items.reduce((total, item) => total + item.quantity, 0),);
+
+  const router = useRouter();
+  const dispatch = useAppDispatch();
 
   const visibleFood = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -65,16 +71,21 @@ export default function MenuScreen() {
           <View>
             <Text className="text-xs font-extrabold tracking-widest text-[#C8102E]">GOOD FOOD. GOOD TIMES.</Text>
             <Text className="mt-1 text-4xl font-black text-[#182235]">Wimpy</Text>
+            <Pressable onPress={() => router.push("/sign-up")} accessibilityRole="button">
+              <Text className="mt-1 text-sm font-semibold text-[#C8102E]">Create account / Sign in</Text>
+            </Pressable>
           </View>
 
-          <View className="h-12 w-12 items-center justify-center rounded-full bg-[#FFD21C]">
-            <Text className="text-xl">🛍️</Text>
-            {bagCount > 0 && (
-              <View className="absolute -right-1 -top-1 min-w-5 items-center rounded-full bg-[#C8102E] px-1">
-                <Text className="text-xs font-bold text-white">{bagCount}</Text>
-              </View>
+          <Pressable
+             onPress={() => router.push("/cart" as never)}
+             className="h-12 w-12 items-center justify-center rounded-full bg-[#FFD21C]">
+           <Text className="text-xl">🛍️</Text>
+           {bagCount > 0 && (
+            <View className="absolute -right-1 -top-1 min-w-5 items-center rounded-full bg-[#C8102E] px-1">
+             <Text className="text-xs font-bold text-white">{bagCount}</Text>
+            </View>
             )}
-          </View>
+          </Pressable>
         </View>
 
         <Text className="text-2xl font-extrabold text-[#182235]">What are you craving?</Text>
@@ -131,9 +142,14 @@ export default function MenuScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Add ${item.name}`}
-              onPress={() => setBagCount((count) => count + 1)}
-              className="h-9 w-9 items-center justify-center rounded-full bg-[#C8102E]"
-            >
+              onPress={() => dispatch(
+                addToCart({
+                            id: item.id,
+                            name: item.name,
+                            price: item.price,
+                            emoji: item.emoji,
+                }),)}
+              className="h-9 w-9 items-center justify-center rounded-full bg-[#C8102E]">
               <Text className="text-2xl font-semibold text-white">+</Text>
             </Pressable>
           </View>
