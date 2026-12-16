@@ -51,7 +51,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "migrate:orders": "node --env-file=.env.local scripts/migrate-orders.mjs"
+    "migrate:orders": "node --env-file=.env.local scripts/migrate-orders.mjs",
+    "migrate:profile": "node --env-file=.env.local scripts/migrate-profile.mjs",
+    "migrate:checkout": "node --env-file=.env.local scripts/migrate-checkout.mjs"
   },
   "private": true,
   "allowScripts": {

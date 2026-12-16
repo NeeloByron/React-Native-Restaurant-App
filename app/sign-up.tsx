@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { authClient } from "../src/lib/authClient";
+import { saveProfile, type CustomerProfile } from "../src/lib/profile";
 
 type AuthUser = {
   email: string;
@@ -19,6 +20,13 @@ type AuthUser = {
 
 export default function SignUpScreen() {
   const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
+  const [phone, setPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [demoCardBrand, setDemoCardBrand] = useState<CustomerProfile["demoCardBrand"]>("Visa");
+  const [demoCardLast4, setDemoCardLast4] = useState("4242");
+  const [demoCardExpiryMonth, setDemoCardExpiryMonth] = useState("12");
+  const [demoCardExpiryYear, setDemoCardExpiryYear] = useState(String(new Date().getFullYear() + 2));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -86,6 +94,18 @@ export default function SignUpScreen() {
 
       setUser({ email: data.user.email ?? "", name: data.user.name ?? "Customer" });
       setPassword("");
+      if (!isSignIn) {
+        await saveProfile({
+          firstName: name.trim(),
+          surname: surname.trim(),
+          phone: phone.trim(),
+          deliveryAddress: deliveryAddress.trim(),
+          demoCardBrand,
+          demoCardLast4,
+          demoCardExpiryMonth: Number(demoCardExpiryMonth),
+          demoCardExpiryYear: Number(demoCardExpiryYear),
+        });
+      }
       setMessage(isSignIn ? "You are signed in." : "Your account was created and signed in with Neon Auth.");
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
@@ -147,6 +167,9 @@ export default function SignUpScreen() {
                 <Text className="font-bold text-[#182235]">{user.name}</Text>
                 <Text className="mt-1 text-[#626873]">{user.email}</Text>
               </View>
+              <Pressable onPress={() => router.push("/profile" as never)} className="mt-4 items-center rounded-2xl bg-[#FFF0B3] px-5 py-4">
+                <Text className="font-bold text-[#182235]">View or edit profile</Text>
+              </Pressable>
               <Pressable
                 onPress={signOut}
                 disabled={isSubmitting}
@@ -157,13 +180,26 @@ export default function SignUpScreen() {
           ) : (
             <>
               {!isSignIn && (
-                <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Your name"
-                  autoCapitalize="words"
-                  className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]"
-                />
+                <>
+                  <TextInput value={name} onChangeText={setName} placeholder="First name" autoCapitalize="words" className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                  <TextInput value={surname} onChangeText={setSurname} placeholder="Surname" autoCapitalize="words" className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                  <TextInput value={phone} onChangeText={setPhone} placeholder="Contact number" keyboardType="phone-pad" className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                  <TextInput value={deliveryAddress} onChangeText={setDeliveryAddress} placeholder="Delivery address" multiline className="mb-3 min-h-20 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                  <Text className="mb-2 font-bold text-[#182235]">Demo card details</Text>
+                  <Text className="mb-3 text-xs leading-4 text-[#626873]">Use demo details only. We save the last four digits and expiry, never a full card number or security code.</Text>
+                  <View className="mb-3 flex-row">
+                    {(["Visa", "Mastercard"] as const).map((brand) => (
+                      <Pressable key={brand} onPress={() => setDemoCardBrand(brand)} className={`mr-2 rounded-full px-4 py-2 ${demoCardBrand === brand ? "bg-[#C8102E]" : "bg-[#FFF0B3]"}`}>
+                        <Text className={`font-bold ${demoCardBrand === brand ? "text-white" : "text-[#182235]"}`}>{brand}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <TextInput value={demoCardLast4} onChangeText={(value) => setDemoCardLast4(value.replace(/\D/g, "").slice(0, 4))} placeholder="Demo card last four digits" keyboardType="number-pad" maxLength={4} className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                  <View className="mb-3 flex-row">
+                    <TextInput value={demoCardExpiryMonth} onChangeText={(value) => setDemoCardExpiryMonth(value.replace(/\D/g, "").slice(0, 2))} placeholder="Expiry month" keyboardType="number-pad" maxLength={2} className="mr-3 flex-1 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                    <TextInput value={demoCardExpiryYear} onChangeText={(value) => setDemoCardExpiryYear(value.replace(/\D/g, "").slice(0, 4))} placeholder="Expiry year" keyboardType="number-pad" maxLength={4} className="flex-1 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                  </View>
+                </>
               )}
               <TextInput
                 value={email}
@@ -188,9 +224,9 @@ export default function SignUpScreen() {
 
               <Pressable
                 onPress={submit}
-                disabled={isSubmitting || !email.trim() || !password || (!isSignIn && !name.trim())}
+                disabled={isSubmitting || !email.trim() || !password || (!isSignIn && (!name.trim() || !surname.trim() || !phone.trim() || !deliveryAddress.trim() || !/^\d{4}$/.test(demoCardLast4) || !demoCardExpiryMonth || !demoCardExpiryYear))}
                 className={`mt-5 items-center rounded-2xl px-5 py-4 ${
-                  isSubmitting || !email.trim() || !password || (!isSignIn && !name.trim())
+                  isSubmitting || !email.trim() || !password || (!isSignIn && (!name.trim() || !surname.trim() || !phone.trim() || !deliveryAddress.trim() || !/^\d{4}$/.test(demoCardLast4) || !demoCardExpiryMonth || !demoCardExpiryYear))
                     ? "bg-[#A9ADB4]"
                     : "bg-[#C8102E]"
                 }`}>

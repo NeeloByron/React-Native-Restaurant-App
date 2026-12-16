@@ -64,6 +64,11 @@ export default function MenuScreen() {
           className="mb-5 self-start rounded-full bg-white px-4 py-2">
           <Text className="font-bold text-[#182235]">My orders</Text>
         </Pressable>
+        <Pressable
+          onPress={() => router.push("/profile" as never)}
+          className="mb-5 self-start rounded-full bg-white px-4 py-2">
+          <Text className="font-bold text-[#182235]">My profile</Text>
+        </Pressable>
 
         <Text className="text-2xl font-extrabold text-[#182235]">What are you craving?</Text>
         <Text className="mb-5 mt-1 text-sm text-[#626873]">Fresh favourites, ready when you are.</Text>

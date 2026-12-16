@@ -6,6 +6,8 @@ export type SavedOrder = {
   status: string;
   total: number;
   createdAt: string;
+  deliveryAddress: string;
+  paymentMethod: string;
   items: { id: string; name: string; price: number; quantity: number }[];
 };
 
@@ -28,10 +30,18 @@ async function authorizedFetch(path: string, init?: RequestInit) {
   return result;
 }
 
-export async function placeOrder(items: CartItem[]) {
+export async function placeOrder(
+  items: CartItem[],
+  deliveryAddress: string,
+  paymentChoice: "demo-card" | "cash",
+) {
   return authorizedFetch("/api/orders", {
     method: "POST",
-    body: JSON.stringify({ items: items.map(({ id, quantity }) => ({ id, quantity })) }),
+    body: JSON.stringify({
+      items: items.map(({ id, quantity }) => ({ id, quantity })),
+      deliveryAddress,
+      paymentChoice,
+    }),
   }) as Promise<{ order: Omit<SavedOrder, "items"> }>;
 }
 

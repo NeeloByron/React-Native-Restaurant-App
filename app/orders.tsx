@@ -64,6 +64,8 @@ export default function OrdersScreen() {
                   {item.quantity} × {item.name} · R {(item.price * item.quantity).toFixed(2)}
                 </Text>
               ))}
+              <Text className="mt-3 text-xs leading-4 text-[#626873]">Delivery: {order.deliveryAddress}</Text>
+              <Text className="mt-1 text-xs text-[#626873]">Payment: {order.paymentMethod}</Text>
               <View className="mt-4 border-t border-[#E8E5DE] pt-3">
                 <Text className="font-extrabold text-[#C8102E]">Total R {order.total.toFixed(2)}</Text>
               </View>

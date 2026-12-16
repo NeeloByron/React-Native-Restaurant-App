@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
-import { createRemoteJWKSet, jwtVerify } from "jose";
 import { menuCatalog } from "../../src/features/menu/catalog";
+import { getNeonUserId } from "../../src/lib/server/neonUser";
 
 type OrderLine = { id: string; quantity: number };
 
@@ -14,35 +14,13 @@ function getServerConfig() {
   return { databaseUrl, authBaseUrl, jwksUrl };
 }
 
-let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
-
-async function requireUser(request: Request) {
-  const authorization = request.headers.get("authorization");
-  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) return null;
-
-  const { authBaseUrl, jwksUrl } = getServerConfig();
-  jwks ??= createRemoteJWKSet(new URL(jwksUrl));
-  const issuer = new URL(authBaseUrl).origin;
-  try {
-    const { payload } = await jwtVerify(token, jwks, {
-      algorithms: ["EdDSA"],
-      issuer,
-      audience: issuer,
-    });
-    return typeof payload.sub === "string" ? payload.sub : null;
-  } catch {
-    return null;
-  }
-}
-
 function unauthorized() {
   return Response.json({ error: "Please sign in to view or place orders." }, { status: 401 });
 }
 
 export async function GET(request: Request) {
   try {
-    const userId = await requireUser(request);
+    const userId = await getNeonUserId(request);
     if (!userId) return unauthorized();
     const { databaseUrl } = getServerConfig();
     const sql = neon(databaseUrl);
@@ -52,6 +30,8 @@ export async function GET(request: Request) {
         o.status,
         o.total::float8 AS total,
         o.created_at AS "createdAt",
+        o.delivery_address AS "deliveryAddress",
+        o.payment_method AS "paymentMethod",
         COALESCE(
           json_agg(json_build_object(
             'id', oi.menu_item_id,
@@ -76,13 +56,16 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const userId = await requireUser(request);
+    const userId = await getNeonUserId(request);
     if (!userId) return unauthorized();
 
-    let body: { items?: unknown };
+    let body: { items?: unknown; deliveryAddress?: unknown; paymentChoice?: unknown };
     try {
       body = await request.json();
     } catch {
+      return Response.json({ error: "The order details were not valid." }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return Response.json({ error: "The order details were not valid." }, { status: 400 });
     }
 
@@ -112,13 +95,35 @@ export async function POST(request: Request) {
     }
 
     const totalCents = lines.reduce((total, line) => total + line.unitPriceCents * line.quantity, 0);
+    const deliveryAddress = typeof body.deliveryAddress === "string" ? body.deliveryAddress.trim() : "";
+    const paymentChoice = body.paymentChoice;
+    if (deliveryAddress.length < 8 || deliveryAddress.length > 300) {
+      return Response.json({ error: "Enter a complete delivery address." }, { status: 400 });
+    }
+    if (paymentChoice !== "demo-card" && paymentChoice !== "cash") {
+      return Response.json({ error: "Choose a payment method." }, { status: 400 });
+    }
     const { databaseUrl } = getServerConfig();
     const sql = neon(databaseUrl);
+    let paymentMethod = "Cash at collection";
+    if (paymentChoice === "demo-card") {
+      const profiles = await sql`
+        SELECT demo_card_brand AS brand, demo_card_last4 AS last4
+        FROM restaurant_profiles
+        WHERE user_id = ${userId}
+        LIMIT 1
+      `;
+      if (!profiles[0]) {
+        return Response.json({ error: "Save your demo card in your profile before using it." }, { status: 400 });
+      }
+      paymentMethod = `Demo ${profiles[0].brand} ending ${profiles[0].last4}`;
+    }
     const created = await sql`
       WITH new_order AS (
-        INSERT INTO restaurant_orders (user_id, status, total)
-        VALUES (${userId}, 'placed', ${totalCents / 100})
-        RETURNING id, status, total::float8 AS total, created_at AS "createdAt"
+        INSERT INTO restaurant_orders (user_id, status, total, delivery_address, payment_method)
+        VALUES (${userId}, 'placed', ${totalCents / 100}, ${deliveryAddress}, ${paymentMethod})
+        RETURNING id, status, total::float8 AS total, created_at AS "createdAt",
+          delivery_address AS "deliveryAddress", payment_method AS "paymentMethod"
       ), requested_items AS (
         SELECT * FROM jsonb_to_recordset(${JSON.stringify(lines)}::jsonb)
           AS x(id text, name text, "unitPriceCents" integer, quantity integer)
