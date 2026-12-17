@@ -119,6 +119,11 @@ export default function MenuScreen() {
               <Text className="mt-1 text-base font-extrabold text-[#182235]">{item.name}</Text>
               <Text className="mt-1 text-xs leading-4 text-[#626873]">{item.description}</Text>
               <Text className="mt-2 font-extrabold text-[#182235]">R {item.price.toFixed(2)}</Text>
+              <Pressable
+                       onPress={() => router.push(`/item/${item.id}` as never)}
+                       className="mt-2 self-start">
+                 <Text className="text-xs font-bold text-[#C8102E]">View details & customize →</Text>
+                </Pressable>
             </View>
 
             <Pressable

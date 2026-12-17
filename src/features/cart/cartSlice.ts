@@ -1,71 +1,113 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
+export type CartCustomization = {
+  side: string | null;
+  drink: string | null;
+  extras: string[];
+  removedIngredients: string[];
+}
 export type CartItem = {
+  cartLineId: string;
   id: string;
   name: string;
   price: number;
   emoji: string;
   quantity: number;
+  customization: CartCustomization;
 };
+
+type AddCartItemPayload = {
+  id: string;
+  name: string;
+  price: number;
+  emoji: string;
+  quantity?: number;
+  customization?: Partial<CartCustomization>;
+}
 
 type CartState = {
   items: CartItem[];
+  nextCartLineId: number;
 };
 
 const initialState: CartState = {
   items: [],
+  nextCartLineId: 1,
 };
+
+// makes safe default choices for items added before the details screen is built
+function getCustomization(customization?: Partial<CartCustomization>): CartCustomization {
+  return {
+    side: customization?.side ?? null,
+    drink: customization?.drink ?? null,
+    extras: customization?.extras ?? [],
+    removedIngredients: customization?.removedIngredients ?? [],
+  };
+}
 
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    addToCart(
-      state,
-      action: PayloadAction<Omit<CartItem, "quantity">>,
-    ) {
+    addToCart( state, action: PayloadAction<AddCartItemPayload>,) {
+      const customization = getCustomization(action.payload.customization);
+       // adding the same item with the same choices increases its quantity.
       const existing = state.items.find(
-        (item) => item.id === action.payload.id,
+        (item) => item.id === action.payload.id && JSON.stringify(item.customization) === JSON.stringify(customization),
       );
 
       if (existing) {
-        existing.quantity += 1;
-      } else {
-        state.items.push({ ...action.payload, quantity: 1 });
-      }
+        existing.quantity += action.payload.quantity ?? 1;
+        return;
+    }
+
+      state.items.push({
+        cartLineId: String(state.nextCartLineId),
+        ...action.payload,
+        quantity: action.payload.quantity ?? 1,
+        customization,
+      });
+      state.nextCartLineId += 1;
     },
+
     increaseQuantity(state, action: PayloadAction<string>) {
-      const item = state.items.find((entry) => entry.id === action.payload);
+      const item =
+        state.items.find((entry) => entry.cartLineId === action.payload) ??
+        state.items.find((entry) => entry.id === action.payload);
+
       if (item) item.quantity += 1;
     },
+
     decreaseQuantity(state, action: PayloadAction<string>) {
-      const item = state.items.find((entry) => entry.id === action.payload);
+      const item =
+        state.items.find((entry) => entry.cartLineId === action.payload) ??
+        state.items.find((entry) => entry.id === action.payload);
+
       if (!item) return;
 
       item.quantity -= 1;
+
       if (item.quantity <= 0) {
         state.items = state.items.filter(
-          (entry) => entry.id !== action.payload,
+          (entry) => entry.cartLineId !== item.cartLineId,
         );
       }
     },
+
     removeFromCart(state, action: PayloadAction<string>) {
-      state.items = state.items.filter(
-        (item) => item.id !== action.payload,
+      const line = state.items.find(
+        (entry) => entry.cartLineId === action.payload,
       );
+      
+      state.items = line ? state.items.filter((entry) => entry.cartLineId !== line.cartLineId) : state.items.filter((entry) => entry.id !== action.payload);
     },
+
     clearCart(state) {
       state.items = [];
     },
   },
 });
 
-export const {
-  addToCart,
-  increaseQuantity,
-  decreaseQuantity,
-  removeFromCart,
-  clearCart,
-} = cartSlice.actions;
+export const { addToCart, increaseQuantity, decreaseQuantity, removeFromCart, clearCart, } = cartSlice.actions;
 
 export default cartSlice.reducer;
