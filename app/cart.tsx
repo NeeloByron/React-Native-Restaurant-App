@@ -1,11 +1,6 @@
 import { Link, useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import {
-  clearCart,
-  decreaseQuantity,
-  increaseQuantity,
-  removeFromCart,
-} from "../src/features/cart/cartSlice";
+import { clearCart, decreaseQuantity, increaseQuantity, removeFromCart, } from "../src/features/cart/cartSlice";
 import { useAppDispatch, useAppSelector } from "../src/store/hooks";
 
 export default function CartScreen() {
@@ -35,23 +30,44 @@ export default function CartScreen() {
           </View>
         ) : (
           <>
-            {items.map((item) => (
-              <View key={item.id} className="mb-3 flex-row items-center rounded-3xl bg-white p-4">
-                <View className="h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF0B3]">
-                  <Text className="text-3xl">{item.emoji}</Text>
+          {items.map((item) => (
+            <View key={item.cartLineId} className="mb-3 flex-row items-center rounded-3xl bg-white p-4">
+              <View className="h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF0B3]">
+                <Text className="text-3xl">{item.emoji}</Text>
                 </View>
-                <View className="ml-3 flex-1">
-                  <Text className="font-extrabold text-[#182235]">{item.name}</Text>
+
+               <View className="ml-3 flex-1">
+               <Text className="font-extrabold text-[#182235]">{item.name}</Text>
+                 
+                  <Pressable
+                      onPress={() => dispatch(decreaseQuantity(item.cartLineId))}
+                      className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
+                    <Text className="text-lg font-bold text-[#182235]">−</Text>
+                   </Pressable>
+
+               <Text className="mx-3 font-bold text-[#182235]">{item.quantity}</Text>
+            <Pressable
+                onPress={() => dispatch(increaseQuantity(item.cartLineId))}
+                className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
+            <Text className="text-lg font-bold text-[#182235]">+</Text>
+           </Pressable>
+
+            <Pressable
+                  onPress={() => dispatch(removeFromCart(item.cartLineId))}
+                  className="ml-4">
+              <Text className="text-xs font-bold text-[#C8102E]">Remove</Text>
+              </Pressable>
+
                   <Text className="mt-1 text-sm font-bold text-[#C8102E]">R {(item.price * item.quantity).toFixed(2)}</Text>
                   <View className="mt-2 flex-row items-center">
-                    <Pressable onPress={() => dispatch(decreaseQuantity(item.id))} className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
+                    <Pressable onPress={() => dispatch(decreaseQuantity(item.cartLineId))} className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
                       <Text className="text-lg font-bold text-[#182235]">−</Text>
                     </Pressable>
                     <Text className="mx-3 font-bold text-[#182235]">{item.quantity}</Text>
-                    <Pressable onPress={() => dispatch(increaseQuantity(item.id))} className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
+                    <Pressable onPress={() => dispatch(increaseQuantity(item.cartLineId))} className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
                       <Text className="text-lg font-bold text-[#182235]">+</Text>
                     </Pressable>
-                    <Pressable onPress={() => dispatch(removeFromCart(item.id))} className="ml-4">
+                    <Pressable onPress={() => dispatch(removeFromCart(item.cartLineId))} className="ml-4">
                       <Text className="text-xs font-bold text-[#C8102E]">Remove</Text>
                     </Pressable>
                   </View>
