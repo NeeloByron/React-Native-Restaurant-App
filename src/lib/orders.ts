@@ -1,6 +1,13 @@
 import { authClient } from "./authClient";
 import type { CartItem } from "../features/cart/cartSlice";
 
+type OrderCustomization = {
+  side: string | null;
+  drink: string | null;
+  extras: string[];
+  removedIngredients: string[];
+};
+
 export type SavedOrder = {
   id: string;
   status: string;
@@ -8,7 +15,12 @@ export type SavedOrder = {
   createdAt: string;
   deliveryAddress: string;
   paymentMethod: string;
-  items: { id: string; name: string; price: number; quantity: number }[];
+  items: { 
+           id: string; 
+           name: string; 
+           price: number; 
+           quantity: number }[];
+           customization: OrderCustomization;
 };
 
 async function authorizedFetch(path: string, init?: RequestInit) {
@@ -25,10 +37,11 @@ async function authorizedFetch(path: string, init?: RequestInit) {
       ...init?.headers,
     },
   });
+
   const result = await response.json();
   if (!response.ok) throw new Error(result.error ?? "The request could not be completed.");
   return result;
-}
+ }
 
 export async function placeOrder(
   items: CartItem[],
@@ -38,7 +51,7 @@ export async function placeOrder(
   return authorizedFetch("/api/orders", {
     method: "POST",
     body: JSON.stringify({
-      items: items.map(({ id, quantity }) => ({ id, quantity })),
+      items: items.map(({ id, quantity, customization }) => ({ id, quantity, customization })),
       deliveryAddress,
       paymentChoice,
     }),
