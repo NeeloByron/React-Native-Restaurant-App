@@ -2,10 +2,10 @@ import { authClient } from "./authClient";
 import type { CartItem } from "../features/cart/cartSlice";
 
 type OrderCustomization = {
-  side: string | null;
-  drink: string | null;
-  extras: string[];
-  removedIngredients: string[];
+  side?: string;
+  drink?: string;
+  extras?: string[];
+  removedIngredients?: string[];
 };
 
 export type SavedOrder = {
@@ -19,9 +19,10 @@ export type SavedOrder = {
            id: string; 
            name: string; 
            price: number; 
-           quantity: number }[];
-           customization: OrderCustomization;
-};
+           quantity: number;
+           customization?: OrderCustomization; 
+ }[];
+}
 
 async function authorizedFetch(path: string, init?: RequestInit) {
   const { data, error } = await authClient.getSession();

@@ -59,11 +59,32 @@ export default function OrdersScreen() {
                 </View>
                 <Text className="rounded-full bg-[#FFF0B3] px-3 py-1 text-xs font-bold capitalize text-[#182235]">{order.status}</Text>
               </View>
+
               {order.items.map((item, index) => (
-                <Text key={`${order.id}-${item.id}-${index}`} className="mt-3 text-sm text-[#626873]">
-                  {item.quantity} × {item.name} · R {(item.price * item.quantity).toFixed(2)}
-                </Text>
-              ))}
+              <View key={`${order.id}-${item.id}-${index}`} className="mt-3 rounded-2xl bg-[#F7F6F2] p-3">
+               <Text className="font-bold text-[#182235]">{item.quantity} × {item.name}</Text>
+
+              {/* Show choices only when they were saved with the order. */}
+               {item.customization?.side && (
+               <Text className="mt-1 text-xs text-[#626873]"> Side: {item.customization.side}</Text>
+              )}
+
+             {item.customization?.drink &&
+               item.customization.drink !== "No drink" && (
+            <Text className="mt-1 text-xs text-[#626873]">Drink: {item.customization.drink}</Text>
+             )}
+
+           {!!item.customization?.extras?.length && (
+           <Text className="mt-1 text-xs text-[#626873]"> Extras: {item.customization.extras.join(", ")}</Text>
+           )}
+
+          {!!item.customization?.removedIngredients?.length && (
+           <Text className="mt-1 text-xs text-[#626873]">Without: {item.customization.removedIngredients.join(", ")}</Text>
+          )}
+
+            <Text className="mt-2 font-bold text-[#C8102E]">R {(item.price * item.quantity).toFixed(2)}</Text>
+             </View>
+            ))}
               <Text className="mt-3 text-xs leading-4 text-[#626873]">Delivery: {order.deliveryAddress}</Text>
               <Text className="mt-1 text-xs text-[#626873]">Payment: {order.paymentMethod}</Text>
               <View className="mt-4 border-t border-[#E8E5DE] pt-3">
