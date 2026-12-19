@@ -2,8 +2,8 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { menuCatalog } from "../../src/features/menu/catalog";
-import { addToCart } from "../../src/features/cart/cartSlice";
-import { useAppDispatch } from "../../src/store/hooks";
+import { addToCart, updateCartItem } from "../../src/features/cart/cartSlice";
+import { useAppDispatch, useAppSelector } from "../../src/store/hooks";
 
 // Adds or removes a choice from a multi-select list, such as extras.
 function toggleListChoice(
@@ -19,19 +19,45 @@ function toggleListChoice(
 }
 
 export default function MenuItemScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, cartLineId } = useLocalSearchParams<{
+    id: string;
+    cartLineId?: string;
+  }>();
+
   const item = menuCatalog.find((menuItem) => menuItem.id === id);
   const dispatch = useAppDispatch();
 
+  // Find the existing cart line when the customer is editing.
+  const editingItem = useAppSelector((state) =>
+    state.cart.items.find(
+      (entry) => entry.cartLineId === cartLineId && entry.id === id,
+    ),
+  );
+
+  // Load saved choices when editing an existing item.
   const [side, setSide] = useState<string | null>(
-    item?.sideChoices[0] ?? null,
+    editingItem
+      ? editingItem.customization.side
+      : item?.sideChoices[0] ?? null,
   );
+
   const [drink, setDrink] = useState<string | null>(
-    item?.drinkChoices[0]?.name ?? null,
+    editingItem
+      ? editingItem.customization.drink
+      : item?.drinkChoices[0]?.name ?? null,
   );
-  const [extras, setExtras] = useState<string[]>([]);
-  const [removedIngredients, setRemovedIngredients] = useState<string[]>([]);
-  const [quantity, setQuantity] = useState(1);
+
+  const [extras, setExtras] = useState<string[]>(
+    editingItem?.customization.extras ?? [],
+  );
+
+  const [removedIngredients, setRemovedIngredients] = useState<string[]>(
+    editingItem?.customization.removedIngredients ?? [],
+  );
+
+  const [quantity, setQuantity] = useState(
+    editingItem?.quantity ?? 1,
+  );
 
   if (!item) {
     return (
@@ -57,22 +83,36 @@ export default function MenuItemScreen() {
   const unitPrice = item.price + (selectedDrink?.price ?? 0) + extrasPrice;
   const totalPrice = unitPrice * quantity;
 
+  // saves an edited item or add a new item to the cart.
   function addCustomizedItem() {
-    dispatch(
-      addToCart({
-        id: menuItem.id,
-        name: menuItem.name,
-        emoji: menuItem.emoji,
-        price: unitPrice,
-        quantity,
-        customization: {
-          side,
-          drink,
-          extras,
-          removedIngredients,
-        },
-      }),
-    );
+    const customization = {
+      side,
+      drink,
+      extras,
+      removedIngredients,
+    };
+     
+    // update the existing cart line when editing.
+    if (editingItem) {
+      dispatch(
+        updateCartItem({
+          cartLineId: editingItem.cartLineId,
+          price: unitPrice,
+          quantity,
+          customization,
+        }),
+      );
+    } else {
+      dispatch(
+        addToCart({
+          id: menuItem.id,
+          name: menuItem.name,
+          emoji: menuItem.emoji,
+          price: unitPrice,
+          customization,
+        }),
+      );
+    }
 
     router.push("/cart");
   }
@@ -81,8 +121,7 @@ export default function MenuItemScreen() {
     <View className="flex-1 bg-[#F7F6F2]">
       <ScrollView
         contentContainerClassName="px-5 pb-8 pt-14"
-        showsVerticalScrollIndicator={false}
-      >
+        showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => router.back()} className="mb-5 self-start">
           <Text className="font-semibold text-[#C8102E]">← Back to menu</Text>
         </Pressable>
@@ -128,9 +167,7 @@ export default function MenuItemScreen() {
         )}
 
         <View className="mt-4 rounded-3xl bg-white p-5">
-          <Text className="mb-4 text-lg font-extrabold text-[#182235]">
-            Choose a drink
-          </Text>
+          <Text className="mb-4 text-lg font-extrabold text-[#182235]"> Choose a drink</Text>
 
           {item.drinkChoices.map((choice) => (
             <Pressable
@@ -210,7 +247,7 @@ export default function MenuItemScreen() {
           accessibilityRole="button"
           onPress={addCustomizedItem}
           className="mt-5 items-center rounded-2xl bg-[#C8102E] px-5 py-4">
-          <Text className="font-bold text-white">Add to bag · R {totalPrice.toFixed(2)}</Text>
+          <Text className="font-bold text-white">{editingItem ? "Save changes" : "Add to bag"} · R {totalPrice.toFixed(2)}</Text>
         </Pressable>
       </ScrollView>
     </View>

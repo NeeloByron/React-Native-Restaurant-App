@@ -105,9 +105,48 @@ const cartSlice = createSlice({
     clearCart(state) {
       state.items = [];
     },
+
+    // Save updated choices and merge matching cart lines.
+    updateCartItem(
+      state,
+      action: PayloadAction<{
+                cartLineId: string;
+                price: number;
+                quantity: number;
+                customization: CartCustomization; }>,
+    ) {
+  const { cartLineId, price, quantity, customization } = action.payload;
+
+  const item = state.items.find((entry) => entry.cartLineId === cartLineId, );
+
+  if (!item) return;
+
+  const matchingItem = state.items.find(
+      (entry) =>
+         entry.cartLineId !== cartLineId &&
+         entry.id === item.id &&
+         JSON.stringify(entry.customization) === JSON.stringify(customization),
+  );
+
+  // Combine quantities if another line has the same choices.
+  if (matchingItem) {
+    // use the quanity selected on the editing screen.
+    matchingItem.quantity += quantity;
+
+       state.items = state.items.filter(
+        (entry) => entry.cartLineId !== cartLineId,
+      );
+
+      return;
+    }
+
+     item.price = price;
+     item.quantity = quantity;
+     item.customization = customization;
+    },
   },
 });
 
-export const { addToCart, increaseQuantity, decreaseQuantity, removeFromCart, clearCart, } = cartSlice.actions;
+export const { addToCart, increaseQuantity, decreaseQuantity, removeFromCart, updateCartItem, clearCart, } = cartSlice.actions;
 
 export default cartSlice.reducer;
