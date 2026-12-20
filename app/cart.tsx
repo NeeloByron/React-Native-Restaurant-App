@@ -28,61 +28,87 @@ export default function CartScreen() {
             <Text className="mt-2 text-center text-[#626873]">Add something tasty from the menu.</Text>
             <Link href="/" className="mt-5 font-bold text-[#C8102E]">Back to menu</Link>
           </View>
-        ) : (
+         ) : (
           <>
-          {items.map((item) => (
-            <View key={item.cartLineId} className="mb-3 flex-row items-center rounded-3xl bg-white p-4">
-              <View className="h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF0B3]">
-                <Text className="text-3xl">{item.emoji}</Text>
-                </View>
+       {items.map((item) => (
+         <View key={item.cartLineId} className="mb-3 rounded-3xl bg-white p-4" >
+       {/* Food name and thumbnail */}
+        <View className="flex-row items-center">
+         <View className="h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF0B3]">
+          <Text className="text-3xl">{item.emoji}</Text>
+        </View>
 
-               <View className="ml-3 flex-1">
-               <Text className="font-extrabold text-[#182235]">{item.name}</Text>
-                 
-                  <Pressable
-                      onPress={() => dispatch(decreaseQuantity(item.cartLineId))}
-                      className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
-                    <Text className="text-lg font-bold text-[#182235]">−</Text>
-                   </Pressable>
+         <View className="ml-3 flex-1">
+          <Text className="text-lg font-extrabold text-[#182235]">{item.name}</Text>
+           <Text className="mt-1 font-bold text-[#C8102E]"> R {(item.price * item.quantity).toFixed(2)}</Text>
+         </View>
+       </View>
 
-               <Text className="mx-3 font-bold text-[#182235]">{item.quantity}</Text>
-            <Pressable
-                onPress={() => dispatch(increaseQuantity(item.cartLineId))}
-                className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
-            <Text className="text-lg font-bold text-[#182235]">+</Text>
-           </Pressable>
+      {/* Display the customer's selected choices */}
+      <View className="mt-3"> {item.customization.side && (
+        <Text className="text-sm text-[#626873]"> Side: {item.customization.side}</Text>
+       )}
 
-            <Pressable
-                  onPress={() => dispatch(removeFromCart(item.cartLineId))}
-                  className="ml-4">
-              <Text className="text-xs font-bold text-[#C8102E]">Remove</Text>
-              </Pressable>
+       {item.customization.drink && (
+         <Text className="text-sm text-[#626873]"> Drink: {item.customization.drink}</Text>
+       )}
 
-                  <Text className="mt-1 text-sm font-bold text-[#C8102E]">R {(item.price * item.quantity).toFixed(2)}</Text>
-                  <View className="mt-2 flex-row items-center">
-                    <Pressable onPress={() => dispatch(decreaseQuantity(item.cartLineId))} className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
-                      <Text className="text-lg font-bold text-[#182235]">−</Text>
-                    </Pressable>
-                    <Text className="mx-3 font-bold text-[#182235]">{item.quantity}</Text>
-                    <Pressable onPress={() => dispatch(increaseQuantity(item.cartLineId))} className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
-                      <Text className="text-lg font-bold text-[#182235]">+</Text>
-                    </Pressable>
-                    <Pressable onPress={() => dispatch(removeFromCart(item.cartLineId))} className="ml-4">
-                      <Text className="text-xs font-bold text-[#C8102E]">Remove</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-            ))}
+        {item.customization.extras.length > 0 && (
+         <Text className="text-sm text-[#626873]">Extras: {item.customization.extras.join(", ")}</Text>
+        )}
+
+       {item.customization.removedIngredients.length > 0 && (
+         <Text className="text-sm text-[#626873]"> Without: {item.customization.removedIngredients.join(", ")}</Text>
+       )}
+     </View>
+
+      {/* Open this specific cart item's editing screen */}
+       <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            router.push({
+              pathname: "/item/[id]",
+               params: {
+                id: item.id,
+                cartLineId: item.cartLineId,
+              },
+            })
+          }
+        className="mt-3 self-start rounded-xl border border-[#C8102E] px-4 py-2">
+        <Text className="font-semibold text-[#C8102E]"> Edit choices</Text>
+      </Pressable>
+
+      {/* Change the quantity or remove the cart line */}
+       <View className="mt-4 flex-row items-center">
+        <Pressable
+            onPress={() => dispatch(decreaseQuantity(item.cartLineId))}
+            className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
+          <Text className="text-lg font-bold text-[#182235]">−</Text>
+         </Pressable>
+
+         <Text className="mx-3 font-bold text-[#182235]">{item.quantity}</Text>
+
+         <Pressable
+            onPress={() => dispatch(increaseQuantity(item.cartLineId))}
+            className="h-8 w-8 items-center justify-center rounded-full bg-[#FFF0B3]">
+           <Text className="text-lg font-bold text-[#182235]">+</Text>
+         </Pressable>
+
+         <Pressable onPress={() => dispatch(removeFromCart(item.cartLineId))} className="ml-4" >
+           <Text className="text-xs font-bold text-[#C8102E]">Remove</Text>
+            </Pressable>
+           </View>
+          </View>
+         ))}
 
             <View className="mt-3 rounded-3xl bg-white p-5">
-              <View className="flex-row justify-between">
+               <View className="flex-row justify-between">
                 <Text className="text-lg font-extrabold text-[#182235]">Total</Text>
-                <Text className="text-lg font-extrabold text-[#C8102E]">R {total.toFixed(2)}</Text>
-              </View>
-              <Pressable onPress={() => router.push("/checkout" as never)} className="mt-5 items-center rounded-2xl bg-[#C8102E] px-5 py-4">
-                <Text className="font-bold text-white">Continue to checkout</Text>
-              </Pressable>
+                 <Text className="text-lg font-extrabold text-[#C8102E]">R {total.toFixed(2)}</Text>
+                   </View>
+                    <Pressable onPress={() => router.push("/checkout" as never)} className="mt-5 items-center rounded-2xl bg-[#C8102E] px-5 py-4">
+                  <Text className="font-bold text-white">Continue to checkout</Text>
+               </Pressable>
             </View>
           </>
         )}
