@@ -42,9 +42,11 @@ export default function WelcomeScreen() {
 
        {/* Allow existing customers to log in. */}
          <Pressable
-              onPress={() => router.push("/sign-in")}
-              className="mt-4 flex-row items-center justify-center py-3">
-            <Text className="text-[#626873]">Already have an account?{" "}</Text>
+              onPress={() =>router.push({
+                    pathname: "/sign-up",
+                    params: { mode: "sign-in" },})}
+               className="mt-4 flex-row items-center justify-center py-3">
+             <Text className="text-[#626873]">Already have an account?{" "}</Text>
            <Text className="font-bold text-[#C8102E]">Sign in</Text>
           </Pressable>
 
