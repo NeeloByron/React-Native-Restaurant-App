@@ -3,6 +3,9 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { router, useLocalSearchParams } from "expo-router";
 import { authClient } from "../src/lib/authClient";
 import { saveProfile, type CustomerProfile } from "../src/lib/profile";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Text as UiText } from "@/components/ui/text";
 
 type AuthUser = {
   email: string;
@@ -191,6 +194,7 @@ export default function SignUpScreen() {
                   </View>
                 </>
               )}
+              
               <TextInput
                 value={email}
                 onChangeText={setEmail}
@@ -211,22 +215,38 @@ export default function SignUpScreen() {
 
               {message ? <Text className="mt-4 text-sm text-[#C8102E]">{message}</Text> : null}
 
-              <Pressable
-                onPress={submit}
-                disabled={isSubmitting || !email.trim() || !password || (!isSignIn && (!name.trim() || !surname.trim() || !phone.trim() || !deliveryAddress.trim() || !/^\d{4}$/.test(demoCardLast4) || !demoCardExpiryMonth || !demoCardExpiryYear))}
-                className={`mt-5 items-center rounded-2xl px-5 py-4 ${
-                  isSubmitting || !email.trim() || !password || (!isSignIn && (!name.trim() || !surname.trim() || !phone.trim() || !deliveryAddress.trim() || !/^\d{4}$/.test(demoCardLast4) || !demoCardExpiryMonth || !demoCardExpiryYear))
-                    ? "bg-[#A9ADB4]"
-                    : "bg-[#C8102E]"
-                }`}>
-                <Text className="font-bold text-white">{isSubmitting ? "Please wait…" : isSignIn ? "Sign in" : "Create account"}</Text>
-              </Pressable>
+              {/* Submit the form and show progress while loading. */}
+               <Button
+                 onPress={submit}
+                  disabled={
+                    isSubmitting ||
+                   !email.trim() ||
+                   !password ||
+                  (!isSignIn &&
+                 (!name.trim() ||
+                  !surname.trim() ||
+                  !phone.trim() ||
+                  !deliveryAddress.trim() ||
+                  !/^\d{4}$/.test(demoCardLast4) ||
+                  !demoCardExpiryMonth ||
+                  !demoCardExpiryYear))}
+              className="mt-5 h-14 w-full flex-row items-center justify-center rounded-full bg-[#C8102E] px-4 disabled:opacity-60">
+           {isSubmitting ? (
+             <>
+              <ActivityIndicator color="#FFFFFF" size="small" />
+
+               <UiText className="text-center text-base font-bold text-white">Please wait...</UiText>
+            </>
+            ) : (
+           <UiText className="text-center text-base font-bold text-white">{isSignIn ? "Sign in" : "Create account"}
+          </UiText>
+           )}
+          </Button>
 
               <Pressable
                 onPress={() => {
                   setIsSignIn((current) => !current);
-                  setMessage("");
-                }}
+                  setMessage("");}}
                 className="mt-5 items-center">
                 <Text className="text-sm font-semibold text-[#182235]">{isSignIn ? "New here? Create an account" : "Already have an account? Sign in"}</Text>
               </Pressable>
