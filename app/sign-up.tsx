@@ -144,14 +144,10 @@ export default function SignUpScreen() {
         </Pressable>
 
         <View className="rounded-3xl bg-white p-6">
-          <Text className="text-3xl font-black text-[#182235]">
-            {user ? "You’re signed in" : isSignIn ? "Welcome back" : "Create your account"}
-          </Text>
+          {/* display the heading for the current form. */}
+          <Text className="text-3xl font-black text-[#182235]">{user ? "You’re signed in" : isSignIn ? "Welcome Back" : "Register Account"}</Text>
           <Text className="mb-6 mt-2 text-sm leading-5 text-[#626873]">
-            {user
-              ? "Your account is connected to Neon Auth."
-              : "Sign in to your Wimpy account to continue."}
-          </Text>
+            {user ? "Your Burger Craft account is ready." : isSignIn ? "Sign in to order your favourite meals."  : "Create your Burger Craft account to get started."}</Text>
 
           {user ? (
             <>
@@ -159,9 +155,11 @@ export default function SignUpScreen() {
                 <Text className="font-bold text-[#182235]">{user.name}</Text>
                 <Text className="mt-1 text-[#626873]">{user.email}</Text>
               </View>
+              
               <Pressable onPress={() => router.push("/profile" as never)} className="mt-4 items-center rounded-2xl bg-[#FFF0B3] px-5 py-4">
                 <Text className="font-bold text-[#182235]">View or edit profile</Text>
               </Pressable>
+
               <Pressable
                 onPress={signOut}
                 disabled={isSubmitting}
@@ -200,8 +198,8 @@ export default function SignUpScreen() {
                 autoCapitalize="none"
                 autoComplete="email"
                 keyboardType="email-address"
-                className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]"
-              />
+                className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+
               <TextInput
                 value={password}
                 onChangeText={setPassword}
@@ -209,8 +207,7 @@ export default function SignUpScreen() {
                 autoCapitalize="none"
                 autoComplete={isSignIn ? "current-password" : "new-password"}
                 secureTextEntry
-                className="rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]"
-              />
+                className="rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]"/>
 
               {message ? <Text className="mt-4 text-sm text-[#C8102E]">{message}</Text> : null}
 
@@ -222,9 +219,7 @@ export default function SignUpScreen() {
                     ? "bg-[#A9ADB4]"
                     : "bg-[#C8102E]"
                 }`}>
-                <Text className="font-bold text-white">
-                  {isSubmitting ? "Please wait…" : isSignIn ? "Sign in" : "Create account"}
-                </Text>
+                <Text className="font-bold text-white">{isSubmitting ? "Please wait…" : isSignIn ? "Sign in" : "Create account"}</Text>
               </Pressable>
 
               <Pressable
@@ -233,9 +228,7 @@ export default function SignUpScreen() {
                   setMessage("");
                 }}
                 className="mt-5 items-center">
-                <Text className="text-sm font-semibold text-[#182235]">
-                  {isSignIn ? "New here? Create an account" : "Already have an account? Sign in"}
-                </Text>
+                <Text className="text-sm font-semibold text-[#182235]">{isSignIn ? "New here? Create an account" : "Already have an account? Sign in"}</Text>
               </Pressable>
             </>
           )}
