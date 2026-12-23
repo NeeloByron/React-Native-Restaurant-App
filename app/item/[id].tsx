@@ -1,9 +1,10 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { menuCatalog } from "../../src/features/menu/catalog";
 import { addToCart, updateCartItem } from "../../src/features/cart/cartSlice";
 import { useAppDispatch, useAppSelector } from "../../src/store/hooks";
+import { menuImages } from "../../src/features/menu/menuImages";
 
 // Adds or removes a choice from a multi-select list, such as extras.
 function toggleListChoice(
@@ -36,9 +37,7 @@ export default function MenuItemScreen() {
 
   // Load saved choices when editing an existing item.
   const [side, setSide] = useState<string | null>(
-    editingItem
-      ? editingItem.customization.side
-      : item?.sideChoices[0] ?? null,
+    editingItem ? editingItem.customization.side : item?.sideChoices[0] ?? null,
   );
 
   const [drink, setDrink] = useState<string | null>(
@@ -71,13 +70,9 @@ export default function MenuItemScreen() {
   }
    
   const menuItem = item;
-  const selectedDrink = item.drinkChoices.find(
-    (choice) => choice.name === drink,
-  );
+  const selectedDrink = item.drinkChoices.find( (choice) => choice.name === drink, );
 
-  const extrasPrice = item.extras
-    .filter((extra) => extras.includes(extra.name))
-    .reduce((sum, extra) => sum + extra.price, 0);
+  const extrasPrice = item.extras.filter((extra) => extras.includes(extra.name)).reduce((sum, extra) => sum + extra.price, 0);
 
   // The side is included in the base price; drinks and extras may cost more.
   const unitPrice = item.price + (selectedDrink?.price ?? 0) + extrasPrice;
@@ -126,20 +121,16 @@ export default function MenuItemScreen() {
           <Text className="font-semibold text-[#C8102E]">← Back to menu</Text>
         </Pressable>
 
-        {/* Emoji is a temporary food image placeholder; we’ll replace it later. */}
-        <View className="h-52 items-center justify-center rounded-3xl bg-[#FFF0B3]">
-          <Text className="text-8xl">{item.emoji}</Text>
-        </View>
+        {/* Display the food photo using the URL from the catalogue. */}
+         <Image
+              source={menuImages[item.id]}
+              className="h-52 w-full rounded-3xl"
+              resizeMode="cover"
+              accessibilityLabel={item.name} />
 
-        <Text className="mt-5 text-xs font-black tracking-widest text-[#C8102E]">
-          {item.badge}
-        </Text>
-        <Text className="mt-1 text-3xl font-black text-[#182235]">
-          {item.name}
-        </Text>
-        <Text className="mt-2 leading-5 text-[#626873]">
-          {item.description}
-        </Text>
+        <Text className="mt-5 text-xs font-black tracking-widest text-[#C8102E]">{item.badge}</Text>
+        <Text className="mt-1 text-3xl font-black text-[#182235]">{item.name}</Text>
+        <Text className="mt-2 leading-5 text-[#626873]">{item.description}</Text>
         <Text className="mt-3 text-xl font-extrabold text-[#182235]">From R {item.price.toFixed(2)}</Text>
 
         {item.sideChoices.length > 0 && (

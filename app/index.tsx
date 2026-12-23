@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useMemo, useState  } from "react";
+import { Pressable, ScrollView, Text, TextInput, View, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { addToCart } from "../src/features/cart/cartSlice";
 import { useAppDispatch, useAppSelector } from "../src/store/hooks";
 import { menuCatalog } from "../src/features/menu/catalog";
+import { menuImages } from "../src/features/menu/menuImages";
 
 const categories = ["All", "Burgers", "Breakfast", "Sides", "Drinks"] as const;
 type Category = (typeof categories)[number];
@@ -110,9 +111,17 @@ export default function MenuScreen() {
           <View
             key={item.id}
             className="mb-3 flex-row items-center rounded-3xl bg-white p-3">
-            <View className="h-24 w-24 items-center justify-center rounded-2xl bg-[#FFF0B3]">
-              <Text className="text-5xl">{item.emoji}</Text>
-            </View>
+            {/* Display the local food photo for this menu item. */}
+<Image
+  source={menuImages[item.id]}
+  style={{
+    width: 96,
+    height: 96,
+    borderRadius: 16,
+  }}
+  resizeMode="cover"
+  accessibilityLabel={item.name}
+/>
 
             <View className="flex-1 px-3">
               <Text className="text-[10px] font-black tracking-widest text-[#C8102E]">{item.badge}</Text>

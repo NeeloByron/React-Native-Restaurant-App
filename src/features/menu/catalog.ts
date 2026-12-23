@@ -23,7 +23,7 @@ export const menuCatalog: MenuItem[] = [
     price: 89.9,
     category: "Burgers",
     emoji: "🍔",
-    imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=85",
+    imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
     badge: "BESTSELLER",
     ingredients: ["Beef patty", "Chess","Lettuce", "Tomato", "Signature sauce"],
     sideChoices: ["Chips", "Side salad", "Onion rings"],
