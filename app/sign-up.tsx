@@ -13,6 +13,7 @@ type AuthUser = {
 };
 
 export default function SignUpScreen() {
+  const inputClassName = "h-14 rounded-full border-[#E8E5DE] bg-[#F7F6F2] px-5 text-base text-[#182235]"; // shared styling for all customer form inputs.
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
@@ -174,12 +175,60 @@ export default function SignUpScreen() {
             <>
               {!isSignIn && (
                 <>
-                  <TextInput value={name} onChangeText={setName} placeholder="First name" autoCapitalize="words" className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
-                  <TextInput value={surname} onChangeText={setSurname} placeholder="Surname" autoCapitalize="words" className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
-                  <TextInput value={phone} onChangeText={setPhone} placeholder="Contact number" keyboardType="phone-pad" className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
-                  <TextInput value={deliveryAddress} onChangeText={setDeliveryAddress} placeholder="Delivery address" multiline className="mb-3 min-h-20 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
-                  <Text className="mb-2 font-bold text-[#182235]">Demo card details</Text>
-                  <Text className="mb-3 text-xs leading-4 text-[#626873]">Use demo details only. We save the last four digits and expiry, never a full card number or security code.</Text>
+
+              {/* Customer first name */}
+              <View className="mb-4">
+                <Text className="mb-2 text-sm font-semibold text-[#182235]">First name</Text>
+                  <Input
+                       value={name}
+                       onChangeText={setName}
+                       placeholder="Enter your first name"
+                       placeholderTextColor="#626873"
+                       autoCapitalize="words"
+                       className={inputClassName} />
+               </View>
+
+             {/* Customer surname */}
+             <View className="mb-4">
+              <Text className="mb-2 text-sm font-semibold text-[#182235]">Surname</Text>
+               <Input
+                   value={surname}
+                   onChangeText={setSurname}
+                   placeholder="Enter your surname"
+                   placeholderTextColor="#626873"
+                   autoCapitalize="words"
+                   className={inputClassName} />
+             </View>
+
+              {/* Customer contact number */}
+              <View className="mb-4">
+               <Text className="mb-2 text-sm font-semibold text-[#182235]">Contact number</Text>
+                 <Input
+                      value={phone}
+                      onChangeText={setPhone}
+                      placeholder="Enter your contact number"
+                      placeholderTextColor="#626873"
+                      keyboardType="phone-pad"
+                      className={inputClassName}/>
+                </View>
+
+              {/* Customer delivery address */}
+              <View className="mb-4">
+               <Text className="mb-2 text-sm font-semibold text-[#182235]">Delivery address</Text>
+                <Input
+                     value={deliveryAddress}
+                     onChangeText={setDeliveryAddress}
+                     placeholder="Enter your delivery address"
+                     placeholderTextColor="#626873"
+                     className={inputClassName} />
+                </View>
+
+              {/* Payment method section */}
+              <View className="mb-4 mt-2">
+               <Text className="text-lg font-bold text-[#182235]">Payment method</Text>
+                <Text className="mt-1 text-sm leading-5 text-[#626873]">Add a card for checkout. Use test details in this development version.</Text>
+                </View>
+
                   <View className="mb-3 flex-row">
                     {(["Visa", "Mastercard"] as const).map((brand) => (
                       <Pressable key={brand} onPress={() => setDemoCardBrand(brand)} className={`mr-2 rounded-full px-4 py-2 ${demoCardBrand === brand ? "bg-[#C8102E]" : "bg-[#FFF0B3]"}`}>
