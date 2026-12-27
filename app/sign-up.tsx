@@ -237,10 +237,31 @@ export default function SignUpScreen() {
                     ))}
                   </View>
                   <TextInput value={demoCardLast4} onChangeText={(value) => setDemoCardLast4(value.replace(/\D/g, "").slice(0, 4))} placeholder="Demo card last four digits" keyboardType="number-pad" maxLength={4} className="mb-3 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
-                  <View className="mb-3 flex-row">
-                    <TextInput value={demoCardExpiryMonth} onChangeText={(value) => setDemoCardExpiryMonth(value.replace(/\D/g, "").slice(0, 2))} placeholder="Expiry month" keyboardType="number-pad" maxLength={2} className="mr-3 flex-1 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
-                    <TextInput value={demoCardExpiryYear} onChangeText={(value) => setDemoCardExpiryYear(value.replace(/\D/g, "").slice(0, 4))} placeholder="Expiry year" keyboardType="number-pad" maxLength={4} className="flex-1 rounded-2xl border border-[#E8E5DE] bg-white px-4 py-4 text-[#182235]" />
+                  
+                  {/* Card expiry fields */}
+                  <View className="mb-4 flex-row gap-3">
+                   <View className="min-w-0 flex-1">
+                    <Text className="mb-2 text-sm font-semibold text-[#182235]">Expiry month</Text>
+                     <Input
+                           value={demoCardExpiryMonth}
+                           onChangeText={(value) => setDemoCardExpiryMonth(value.replace(/\D/g, "").slice(0, 2))}
+                           placeholder="MM"
+                           keyboardType="number-pad"
+                           maxLength={2}
+                           className="h-14 w-full min-w-0 rounded-full bg-[#F7F6F2] px-4 text-[#182235]"/>
+                    </View>
+
+                 <View className="min-w-0 flex-1">
+                  <Text className="mb-2 text-sm font-semibold text-[#182235]">Expiry year</Text>
+                   <Input
+                        value={demoCardExpiryYear}
+                        onChangeText={(value) => setDemoCardExpiryYear(value.replace(/\D/g, "").slice(0, 4))}
+                        placeholder="YYYY"
+                        keyboardType="number-pad"
+                        maxLength={4}
+                        className="h-14 w-full min-w-0 rounded-full bg-[#F7F6F2] px-4 text-[#182235]"/>
                   </View>
+                 </View>
                 </>
               )}
               
