@@ -6,6 +6,7 @@ import { saveProfile, type CustomerProfile } from "../src/lib/profile";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Text as UiText } from "@/components/ui/text";
+import DeliveryMap from "@/components/DeliveryMap";
 
 type AuthUser = {
   email: string;
@@ -30,6 +31,7 @@ export default function SignUpScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [deliveryLocation, setDeliveryLocation] = useState<{ latitude: number; longitude: number } | null>(null); // stores the delivery pin selected by the customer.
 
   useEffect(() => {
     let isMounted = true;
@@ -96,6 +98,7 @@ export default function SignUpScreen() {
           surname: surname.trim(),
           phone: phone.trim(),
           deliveryAddress: deliveryAddress.trim(),
+          deliveryLocation,
           demoCardBrand,
           demoCardLast4,
           demoCardExpiryMonth: Number(demoCardExpiryMonth),
@@ -223,6 +226,14 @@ export default function SignUpScreen() {
                      className={inputClassName} />
                 </View>
 
+                {/* Let the customer confirm their delivery location. */}
+               <View className="mb-5">
+                 <DeliveryMap onLocationChange={setDeliveryLocation} />
+                  {deliveryLocation && (
+                  <Text className="mt-2 text-sm font-semibold text-[#626873]">Location selected</Text>
+                 )}
+              </View>
+
               {/* Payment method section */}
               <View className="mb-4 mt-2">
                <Text className="text-lg font-bold text-[#182235]">Payment method</Text>
@@ -252,7 +263,7 @@ export default function SignUpScreen() {
                     </View>
 
                  <View className="min-w-0 flex-1">
-                  <Text className="mb-2 text-sm font-semibold text-[#182235]">Expiry year</Text>
+                  <Text className="mb-2 text-sm font-semibold text-[#182235]"> Expiry year </Text>
                    <Input
                         value={demoCardExpiryYear}
                         onChangeText={(value) => setDemoCardExpiryYear(value.replace(/\D/g, "").slice(0, 4))}

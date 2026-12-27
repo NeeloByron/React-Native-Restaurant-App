@@ -5,6 +5,13 @@ export type CustomerProfile = {
   surname: string;
   phone: string;
   deliveryAddress: string;
+
+  // optional map coordinates for the delivery address.
+  deliveryLocation?: {
+    latitude: number;
+    longtitude: number;
+  } | null;
+
   demoCardBrand: "Visa" | "Mastercard";
   demoCardLast4: string;
   demoCardExpiryMonth: number;
