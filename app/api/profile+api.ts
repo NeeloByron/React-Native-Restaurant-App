@@ -6,6 +6,7 @@ type ProfileInput = {
   surname?: unknown;
   phone?: unknown;
   deliveryAddress?: unknown;
+  deliveryLocation?: unknown;
   demoCardBrand?: unknown;
   demoCardLast4?: unknown;
   demoCardExpiryMonth?: unknown;
@@ -34,6 +35,15 @@ export async function GET(request: Request) {
         surname,
         phone,
         delivery_address AS "deliveryAddress",
+        CASE
+          WHEN delivery_latitude IS NOT NULL
+            AND delivery_longitude IS NOT NULL
+        THEN jsonb_build_object(
+            'latitude', delivery_latitude,
+            'longitude', delivery_longitude
+          )
+         ELSE NULL
+        END AS "deliveryLocation",
         demo_card_brand AS "demoCardBrand",
         demo_card_last4 AS "demoCardLast4",
         demo_card_expiry_month AS "demoCardExpiryMonth",
@@ -67,6 +77,33 @@ export async function PUT(request: Request) {
     const surname = typeof body.surname === "string" ? body.surname.trim() : "";
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const deliveryAddress = typeof body.deliveryAddress === "string" ? body.deliveryAddress.trim() : "";
+    
+    const location = body.deliveryLocation; // Read the optional location selected on the map.
+
+    let latitude: number | null = null;
+    let longitude: number | null = null;
+
+    if (location != null) {
+     if (
+       typeof location !== "object" ||
+       !("latitude" in location) ||
+       !("longitude" in location) ||
+       typeof location.latitude !== "number" ||
+       typeof location.longitude !== "number" ||
+       !Number.isFinite(location.latitude) ||
+       !Number.isFinite(location.longitude) ||
+        Math.abs(location.latitude) > 90 ||
+        Math.abs(location.longitude) > 180
+    ) {
+       return Response.json(
+           { error: "Select a valid delivery location." },
+           { status: 400 },
+        );
+      }
+
+    latitude = location.latitude;
+    longitude = location.longitude;
+   }
     const cardBrand = body.demoCardBrand;
     const cardLast4 = typeof body.demoCardLast4 === "string" ? body.demoCardLast4.trim() : "";
     const month = Number(body.demoCardExpiryMonth);
@@ -90,25 +127,39 @@ export async function PUT(request: Request) {
     const sql = getDatabase();
     const rows = await sql`
       INSERT INTO restaurant_profiles (
-        user_id, first_name, surname, phone, delivery_address,
-        demo_card_brand, demo_card_last4, demo_card_expiry_month, demo_card_expiry_year
+        user_id, first_name, surname, phone, delivery_address, 
+        delivery_latitude, delivery_longitude,
+        demo_card_brand, demo_card_last4, 
+        demo_card_expiry_month, demo_card_expiry_year
       ) VALUES (
         ${userId}, ${firstName}, ${surname}, ${phone}, ${deliveryAddress},
-        ${cardBrand}, ${cardLast4}, ${month}, ${year}
+        ${latitude}, ${longitude},
+        ${cardBrand}, ${cardLast4}, ${month}, ${year} 
       )
       ON CONFLICT (user_id) DO UPDATE SET
         first_name = EXCLUDED.first_name,
         surname = EXCLUDED.surname,
         phone = EXCLUDED.phone,
         delivery_address = EXCLUDED.delivery_address,
+        delivery_latitude = EXCLUDED.delivery_latitude,
+        delivery_longitude = EXCLUDED.delivery_longitude,
         demo_card_brand = EXCLUDED.demo_card_brand,
         demo_card_last4 = EXCLUDED.demo_card_last4,
         demo_card_expiry_month = EXCLUDED.demo_card_expiry_month,
         demo_card_expiry_year = EXCLUDED.demo_card_expiry_year,
         updated_at = now()
-      RETURNING
-        first_name AS "firstName", surname, phone,
-        delivery_address AS "deliveryAddress",
+        RETURNING
+             first_name AS "firstName", surname, phone,
+             delivery_address AS "deliveryAddress",
+            CASE
+        WHEN delivery_latitude IS NOT NULL
+         AND delivery_longitude IS NOT NULL
+        THEN jsonb_build_object(
+            'latitude', delivery_latitude,
+            'longitude', delivery_longitude
+         )
+        ELSE NULL
+        END AS "deliveryLocation",
         demo_card_brand AS "demoCardBrand",
         demo_card_last4 AS "demoCardLast4",
         demo_card_expiry_month AS "demoCardExpiryMonth",
