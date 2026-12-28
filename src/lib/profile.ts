@@ -9,7 +9,7 @@ export type CustomerProfile = {
   // optional map coordinates for the delivery address.
   deliveryLocation?: {
     latitude: number;
-    longtitude: number;
+    longitude: number;
   } | null;
 
   demoCardBrand: "Visa" | "Mastercard";

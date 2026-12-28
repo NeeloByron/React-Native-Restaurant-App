@@ -12,6 +12,7 @@ export default function CheckoutScreen() {
   const router = useRouter();
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [address, setAddress] = useState("");
+  const [deliveryLocation, setDeliveryLocation] = useState<{ latitude: number; longitude: number; } | null>(null); // holds the delivery location for this order.
   const [paymentChoice, setPaymentChoice] = useState<"demo-card" | "cash">("demo-card");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,6 +29,7 @@ export default function CheckoutScreen() {
         if (!active) return;
         setProfile(saved);
         setAddress(saved?.deliveryAddress ?? "");
+        setDeliveryLocation(saved?.deliveryLocation ?? null);
       })
       .catch((error: unknown) => {
         if (active) setMessage(error instanceof Error ? error.message : "Could not load checkout details.");
@@ -44,7 +46,7 @@ export default function CheckoutScreen() {
     setMessage("");
     setIsSubmitting(true);
     try {
-      const result = await placeOrder(items, address, paymentChoice);
+      const result = await placeOrder(items, address, paymentChoice, deliveryLocation);
       setOrderReference(result.order.id);
       dispatch(clearCart());
     } catch (error) {
@@ -96,7 +98,19 @@ export default function CheckoutScreen() {
                 <Text className="text-lg font-extrabold text-[#182235]">Delivery address</Text>
                 <Text className="text-xs font-bold text-[#C8102E]">EDIT FOR THIS ORDER</Text>
               </View>
-              <TextInput value={address} onChangeText={setAddress} placeholder="Street, suburb, city and postal code" multiline className="min-h-24 rounded-2xl border border-[#E8E5DE] px-4 py-4 text-[#182235]" />
+              {/* Address changes apply to this order. */}
+              <TextInput
+                     value={address}
+                     onChangeText={(value) => {
+                     setAddress(value);
+                     setDeliveryLocation(null);
+                    }}
+                placeholder="Street, suburb, city and postal code"
+                multiline
+                className="min-h-24 rounded-2xl border border-[#E8E5DE] px-4 py-4 text-[#182235]"/>
+                {deliveryLocation && (
+                   <Text className="mt-2 text-sm font-semibold text-[#626873]">Saved delivery location available</Text>
+                )}
               <Text className="mt-2 text-xs leading-4 text-[#858A92]">Your saved profile address is filled in. Changes here apply to this order only.</Text>
             </View>
 

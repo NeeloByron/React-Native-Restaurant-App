@@ -48,12 +48,14 @@ export async function placeOrder(
   items: CartItem[],
   deliveryAddress: string,
   paymentChoice: "demo-card" | "cash",
+  deliveryLocation: { latitude: number; longitude: number } | null = null,
 ) {
   return authorizedFetch("/api/orders", {
     method: "POST",
     body: JSON.stringify({
       items: items.map(({ id, quantity, customization }) => ({ id, quantity, customization })),
       deliveryAddress,
+      deliveryLocation,
       paymentChoice,
     }),
   }) as Promise<{ order: Omit<SavedOrder, "items"> }>;

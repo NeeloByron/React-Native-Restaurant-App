@@ -1,14 +1,16 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View, } from "react-native";
 import { Link, useFocusEffect, useRouter } from "expo-router";
-import { getProfile, saveProfile, type CustomerProfile } from "../src/lib/profile";
+import { getProfile, saveProfile, type CustomerProfile, } from "../src/lib/profile";
 import { authClient } from "../src/lib/authClient";
 
+// Default values for a customer without a saved profile.
 const emptyProfile: CustomerProfile = {
   firstName: "",
   surname: "",
   phone: "",
   deliveryAddress: "",
+  deliveryLocation: null,
   demoCardBrand: "Visa",
   demoCardLast4: "4242",
   demoCardExpiryMonth: 12,
@@ -98,7 +100,10 @@ export default function ProfileScreen() {
           <TextInput value={profile.firstName} onChangeText={(value) => update("firstName", value)} placeholder="First name" className="mb-3 rounded-2xl border border-[#E8E5DE] px-4 py-4 text-[#182235]" />
           <TextInput value={profile.surname} onChangeText={(value) => update("surname", value)} placeholder="Surname" className="mb-3 rounded-2xl border border-[#E8E5DE] px-4 py-4 text-[#182235]" />
           <TextInput value={profile.phone} onChangeText={(value) => update("phone", value)} placeholder="Contact number" keyboardType="phone-pad" className="mb-3 rounded-2xl border border-[#E8E5DE] px-4 py-4 text-[#182235]" />
-          <TextInput value={profile.deliveryAddress} onChangeText={(value) => update("deliveryAddress", value)} placeholder="Delivery address" multiline className="min-h-24 rounded-2xl border border-[#E8E5DE] px-4 py-4 text-[#182235]" />
+          <TextInput value={profile.deliveryAddress} onChangeText={(value) => { update("deliveryAddress", value); update("deliveryLocation", null); }}
+                     placeholder="Delivery address"
+                     multiline
+                     className="min-h-24 rounded-2xl border border-[#E8E5DE] px-4 py-4 text-[#182235]" />
         </View>
 
         <View className="mt-4 rounded-3xl bg-white p-5">
